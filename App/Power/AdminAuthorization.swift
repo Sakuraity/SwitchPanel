@@ -42,12 +42,12 @@ final class AdminAuthorization {
             var created: AuthorizationRef?
             let status = AuthorizationCreate(nil, nil, [], &created)
             guard status == errAuthorizationSuccess, let created else {
-                throw ToggleError.unknown(String(localized: "无法创建授权对象（\(status)）。"))
+                throw ToggleError.unknown(AppLanguage.text("无法创建授权对象（\(status)）。"))
             }
             authRef = created
         }
         guard let authRef else {
-            throw ToggleError.unknown(String(localized: "未获得管理员授权。"))
+            throw ToggleError.unknown(AppLanguage.text("未获得管理员授权。"))
         }
 
         let flags: AuthorizationFlags = promptUser
@@ -64,9 +64,9 @@ final class AdminAuthorization {
                 freeAuthorization()
             }
             if status == errAuthorizationCanceled {
-                throw ToggleError.unknown(String(localized: "已取消管理员授权。"))
+                throw ToggleError.unknown(AppLanguage.text("已取消管理员授权。"))
             }
-            throw ToggleError.unknown(String(localized: "管理员授权失败（\(status)）。"))
+            throw ToggleError.unknown(AppLanguage.text("管理员授权失败（\(status)）。"))
         }
     }
 
@@ -79,12 +79,12 @@ final class AdminAuthorization {
 
     private func executePmset(arguments: [String]) throws {
         guard let authRef else {
-            throw ToggleError.unknown(String(localized: "未获得管理员授权。"))
+            throw ToggleError.unknown(AppLanguage.text("未获得管理员授权。"))
         }
         let status = SPAuthorizationRunPmset(authRef, arguments)
         guard status == errAuthorizationSuccess else {
             freeAuthorization()
-            throw ToggleError.unknown(String(localized: "无法以管理员身份运行 pmset（\(status)）。"))
+            throw ToggleError.unknown(AppLanguage.text("无法以管理员身份运行 pmset（\(status)）。"))
         }
     }
 }

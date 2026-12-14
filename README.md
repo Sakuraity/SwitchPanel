@@ -1,6 +1,6 @@
 # Switch Panel
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 A native Pomodoro timer and seven Mac controls in one menu bar panel. Start a focus session, hide desktop clutter for the duration, and harvest a pixel tomato when time’s up.
 
@@ -20,7 +20,7 @@ The seven controls also work independently: Dark Mode, Hide Desktop Icons, Keep 
 
 Drag controls in Settings to reorder them. Uncheck one to hide it without changing its state. **Open at Login** stays at the bottom of the panel.
 
-**Language:** Switch Panel follows macOS by default. To override it, add Switch Panel under **System Settings → General → Language & Region → Applications** and choose a language.
+**Language:** Switch Panel follows macOS by default. Use the **Language** menu at the bottom of Settings to choose English, 简体中文, 繁體中文, 日本語, or 한국어. Switch Panel remembers your choice and applies it immediately. macOS still controls the language of system dialogs.
 
 ## Permissions and safety
 

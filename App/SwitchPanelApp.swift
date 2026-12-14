@@ -6,10 +6,13 @@ struct SwitchPanelApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @ObservedObject private var menuBarStatus = MenuBarStatusModel.shared
     @ObservedObject private var clock = PomodoroClock.shared
+    @AppStorage(AppLanguage.key) private var language = AppLanguage.system
 
     var body: some Scene {
         MenuBarExtra {
             MenuBarPanel()
+                .environment(\.locale, language.locale)
+                .id(language)
         } label: {
             if clock.session.phase == .idle {
                 Image(nsImage: MenuBarIcon.statusImage(emphasizeChecked: menuBarStatus.emphasizeChecked))
@@ -18,7 +21,7 @@ struct SwitchPanelApp: App {
                 let harvested = clock.session.phase == .harvest
                 let golden = harvested && clock.session.history.last?.golden == true
                 Image.pixelArt(golden ? "Golden" : clock.session.phase == .rest ? "Shades" : "Tomato")
-                    .accessibilityLabel("番茄钟")
+                    .accessibilityLabel(AppLanguage.text("番茄钟"))
                 if harvested {
                     Text("+1")
                 } else if clock.session.showTime {

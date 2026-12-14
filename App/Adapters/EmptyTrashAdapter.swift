@@ -26,7 +26,7 @@ final class EmptyTrashAdapter: SystemToggle {
     private static func runEmptyTrashScript() throws {
         var errorInfo: NSDictionary?
         guard let script = NSAppleScript(source: emptyTrashScriptSource) else {
-            throw ToggleError.scriptFailed(String(localized: "无法创建脚本"))
+            throw ToggleError.scriptFailed(AppLanguage.text("无法创建脚本"))
         }
         script.executeAndReturnError(&errorInfo)
         guard let errorInfo else { return }
@@ -34,7 +34,7 @@ final class EmptyTrashAdapter: SystemToggle {
         if code == -1743 {
             throw ToggleError.finderAutomationDenied
         }
-        let message = errorInfo[NSAppleScript.errorMessage] as? String ?? String(localized: "未知错误")
+        let message = errorInfo[NSAppleScript.errorMessage] as? String ?? AppLanguage.text("未知错误")
         throw ToggleError.scriptFailed(message)
     }
 }

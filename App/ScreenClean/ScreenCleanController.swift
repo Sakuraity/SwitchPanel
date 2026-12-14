@@ -128,7 +128,7 @@ private final class ScreenCleanContentView: NSView {
         wantsLayer = true
         layer?.backgroundColor = NSColor.black.cgColor
 
-        let label = NSTextField(labelWithString: String(localized: "轻点任意处，或按 Esc\n完成清洁"))
+        let label = NSTextField(labelWithString: AppLanguage.text("轻点任意处，或按 Esc\n完成清洁"))
         label.textColor = NSColor(white: 0.35, alpha: 1)
         label.font = .systemFont(ofSize: 15, weight: .medium)
         label.alignment = .center

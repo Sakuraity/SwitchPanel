@@ -17,7 +17,7 @@ enum LowPowerModeService {
 
     static func setEnabled(_ enabled: Bool) throws {
         guard isSupported else {
-            throw ToggleError.unknown(String(localized: "此 Mac 不支持低电量模式。"))
+            throw ToggleError.unknown(AppLanguage.text("此 Mac 不支持低电量模式。"))
         }
         let flag = enabled ? "1" : "0"
 
@@ -26,7 +26,7 @@ enum LowPowerModeService {
         }
 
         guard let actual = currentIsOn(), actual == enabled else {
-            throw ToggleError.unknown(String(localized: "低电量模式未更改，请确认管理员授权。"))
+            throw ToggleError.unknown(AppLanguage.text("低电量模式未更改，请确认管理员授权。"))
         }
     }
 

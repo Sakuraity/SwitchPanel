@@ -1,6 +1,6 @@
 # Switch Panel
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 Switch Panel 把番茄钟和七项常用系统操作放进了原生 macOS 菜单栏面板。你可以让桌面图标只在专注时隐藏，时间一到，就能收获一颗像素番茄。
 
@@ -20,7 +20,7 @@ Switch Panel 把番茄钟和七项常用系统操作放进了原生 macOS 菜单
 
 在设置中拖动开关即可排序，取消勾选只会隐藏该项，不改变系统状态。「登录时打开」固定在面板底部。
 
-**语言**默认跟随系统。如需单独指定，前往**系统设置 → 通用 → 语言与地区 → 应用程序**，添加 Switch Panel 并选择语言。
+**语言**默认跟随系统。在 Switch Panel「设置」窗口底部的「语言」菜单中，可以选择 English、简体中文、繁體中文、日本語 或 한국어。应用会自动记住你的选择，切换后立即生效。macOS 系统对话框的语言仍由系统决定。
 
 ## 权限与安全
 

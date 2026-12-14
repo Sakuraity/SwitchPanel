@@ -11,7 +11,8 @@ final class LocalizationTests: XCTestCase {
         }
 
         let original = try strings("zh-Hans", "Localizable")
-        for language in ["en", "ja", "ko", "zh-Hans"] {
+        for option in AppLanguage.allCases where option != .system {
+            let language = option.rawValue
             let localized = try strings(language, "Localizable")
             XCTAssertEqual(Set(localized.keys), Set(original.keys), language)
             for (key, value) in localized {
@@ -22,6 +23,19 @@ final class LocalizationTests: XCTestCase {
             }
             let info = try strings(language, "InfoPlist")
             XCTAssertFalse(try XCTUnwrap(info["NSAppleEventsUsageDescription"]).isEmpty)
+        }
+    }
+
+    func testExplicitLanguageOverridesAndRestoresSystemLanguage() {
+        let defaults = UserDefaults.standard
+        let previous = defaults.object(forKey: AppLanguage.key)
+        defer { defaults.set(previous, forKey: AppLanguage.key) }
+        defaults.removeObject(forKey: AppLanguage.key)
+        let original = ToggleID.lockScreen.displayName
+        for (language, title) in [("en", "Lock Screen"), ("zh-Hant", "鎖定螢幕"), ("zh-Hans", "锁定屏幕"),
+                                  ("ja", "画面をロック"), ("ko", "화면 잠금"), ("system", original)] {
+            defaults.set(language, forKey: AppLanguage.key)
+            XCTAssertEqual(ToggleID.lockScreen.displayName, title)
         }
     }
 }

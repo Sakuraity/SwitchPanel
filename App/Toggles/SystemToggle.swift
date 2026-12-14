@@ -38,15 +38,15 @@ enum ToggleError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .automationDenied:
-            return String(localized: "请在「系统设置 › 隐私与安全性 › 自动化」中允许本 App 控制「系统事件」。")
+            return AppLanguage.text("请在「系统设置 › 隐私与安全性 › 自动化」中允许本 App 控制「系统事件」。")
         case .finderAutomationDenied:
-            return String(localized: "请在「系统设置 › 隐私与安全性 › 自动化」中允许本 App 控制「访达」。")
+            return AppLanguage.text("请在「系统设置 › 隐私与安全性 › 自动化」中允许本 App 控制「访达」。")
         case .accessibilityDenied, .accessibilityRequired:
-            return String(localized: "请在「系统设置 › 隐私与安全性 › 辅助功能」中允许本 App。")
+            return AppLanguage.text("请在「系统设置 › 隐私与安全性 › 辅助功能」中允许本 App。")
         case .finderRestartFailed:
-            return String(localized: "无法重启 Finder，请稍后重试。")
+            return AppLanguage.text("无法重启 Finder，请稍后重试。")
         case .scriptFailed(let detail):
-            return String(localized: "系统脚本失败：\(detail)")
+            return AppLanguage.text("系统脚本失败：\(detail)")
         case .unknown(let detail):
             return detail
         }
