@@ -1,49 +1,30 @@
 import AppKit
 import SwiftUI
 
+@MainActor
 enum PanelDismissal {
+    static weak var panel: NSWindow?
+
     static func dismissMenuBarPanel() {
-        for window in NSApp.windows where window.canBecomeKey && window.isVisible {
-            let className = String(describing: type(of: window))
-            if className.contains("NSStatusBarWindow") || className.contains("NSPanel") {
-                window.orderOut(nil)
-                return
-            }
-        }
-        if let key = NSApp.keyWindow, key.canBecomeKey {
-            key.orderOut(nil)
-        }
+        panel?.orderOut(nil)
     }
 }
 
 struct ClickOutsideMonitor: NSViewRepresentable {
-    let enabled: Bool
-    let onOutsideClick: () -> Void
-
     func makeNSView(context: Context) -> NSView {
-        let view = MonitorView()
-        view.onOutsideClick = onOutsideClick
-        return view
+        MonitorView()
     }
 
-    func updateNSView(_ nsView: NSView, context: Context) {
-        guard let view = nsView as? MonitorView else { return }
-        view.onOutsideClick = onOutsideClick
-        if enabled {
-            view.startMonitoring()
-        } else {
-            view.stopMonitoring()
-        }
-    }
+    func updateNSView(_ nsView: NSView, context: Context) {}
 
     final class MonitorView: NSView {
-        var onOutsideClick: (() -> Void)?
         private var globalMonitor: Any?
         private var localMonitor: Any?
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            if window != nil {
+            if let window {
+                PanelDismissal.panel = window
                 startMonitoring()
             } else {
                 stopMonitoring()
@@ -53,16 +34,12 @@ struct ClickOutsideMonitor: NSViewRepresentable {
         func startMonitoring() {
             guard globalMonitor == nil else { return }
             globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-                self?.onOutsideClick?()
+                guard let panel = self?.window, panel.isVisible else { return }
+                panel.orderOut(nil)
             }
             localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
-                guard let self, let window = self.window, let content = window.contentView else {
-                    self?.onOutsideClick?()
-                    return event
-                }
-                let point = content.convert(event.locationInWindow, from: nil)
-                if content.hitTest(point) == nil {
-                    self.onOutsideClick?()
+                if let panel = self?.window, panel.isVisible, event.window !== panel {
+                    panel.orderOut(nil)
                 }
                 return event
             }

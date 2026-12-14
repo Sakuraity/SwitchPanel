@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ToggleRowView: View {
-    let model: ToggleRowModel
+    @ObservedObject var model: ToggleRowModel
     let onStatefulChange: (Bool) -> Void
     let onAction: () -> Void
 

@@ -8,14 +8,14 @@ struct MenuBarPanel: View {
         VStack(alignment: .leading, spacing: 8) {
             PomodoroView()
             Divider()
-            ForEach(Array(viewModel.rows.enumerated()), id: \.element.id) { index, row in
+            ForEach(viewModel.rows) { row in
                 ToggleRowView(
                     model: row,
                     onStatefulChange: { on in
-                        Task { await viewModel.performToggle(at: index, turnOn: on) }
+                        Task { await viewModel.performToggle(row, turnOn: on) }
                     },
                     onAction: {
-                        Task { await viewModel.performAction(at: index) }
+                        Task { await viewModel.performToggle(row, turnOn: true) }
                     }
                 )
             }
@@ -34,14 +34,7 @@ struct MenuBarPanel: View {
             Divider()
 
             HStack {
-                if #available(macOS 14.0, *) {
-                    SettingsLink { Text("设置…") }
-                } else {
-                    Button("设置…") {
-                        SettingsOpener.open()
-                        PanelDismissal.dismissMenuBarPanel()
-                    }
-                }
+                SettingsButton()
                 Spacer()
                 Button("退出 Switch Panel") {
                     NSApp.terminate(nil)
@@ -52,11 +45,7 @@ struct MenuBarPanel: View {
         .toggleStyle(.switch)
         .padding(12)
         .frame(width: 280)
-        .background(
-            ClickOutsideMonitor(enabled: true) {
-                PanelDismissal.dismissMenuBarPanel()
-            }
-        )
+        .background(ClickOutsideMonitor())
         .onAppear {
             viewModel.reloadToggleList()
             Task { await viewModel.refreshAll() }

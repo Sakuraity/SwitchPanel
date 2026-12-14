@@ -1,11 +1,16 @@
 import Foundation
 import SwiftUI
 
-struct ToggleRowModel: Identifiable {
-    let id: ToggleID
+final class ToggleRowModel: ObservableObject, Identifiable {
+    var id: ToggleID { toggle.id }
     let toggle: SystemToggle
-    var snapshot: ToggleSnapshot
-    var isBusy: Bool
+    @Published var snapshot = ToggleSnapshot(isOn: nil, errorMessage: nil, isEnabled: false)
+    @Published var isBusy = false
+    fileprivate var revision = 0
+
+    init(toggle: SystemToggle) {
+        self.toggle = toggle
+    }
 
     var isAction: Bool { toggle.kind == .action }
     var usesToggleControl: Bool { toggle.presentsAsToggleRow }
@@ -17,64 +22,65 @@ final class PanelViewModel: ObservableObject {
     @Published var loginItem = LaunchAtLogin.shared
 
     private let registry = ToggleRegistry.shared
-    private let store = PreferencesStore.shared
 
-    func reloadToggleList() {
+    func reloadToggleList(store: PreferencesStore = .shared) {
         let toggles = registry.orderedVisibleToggles(
             order: store.toggleOrder,
             hidden: store.hiddenToggleIDs
         )
-        rows = toggles.map {
-            ToggleRowModel(id: $0.id, toggle: $0, snapshot: ToggleSnapshot(isOn: false, errorMessage: nil), isBusy: false)
+        rows = toggles.map { toggle in
+            rows.first { $0.id == toggle.id } ?? ToggleRowModel(toggle: toggle)
         }
     }
 
     func refreshAll() async {
-        for index in rows.indices {
-            let snapshot = await rows[index].toggle.refresh()
-            rows[index].snapshot = snapshot
+        for row in rows where !row.isBusy {
+            row.revision += 1
+            let revision = row.revision
+            let snapshot = await row.toggle.refresh()
+            if row.revision == revision { row.snapshot = snapshot }
         }
         await MenuBarStatusModel.shared.refresh()
     }
 
-    func performToggle(at index: Int, turnOn: Bool) async {
-        guard rows.indices.contains(index) else { return }
-        let row = rows[index]
+    func performToggle(_ row: ToggleRowModel, turnOn: Bool) async {
+        guard !row.isBusy, rows.contains(where: { $0 === row }) else { return }
         if row.id == .emptyTrash, !turnOn { return }
 
-        let previous = rows[index].snapshot
-        if rows[index].id == .darkMode {
+        row.revision += 1
+        let previous = row.snapshot
+        if row.id == .darkMode {
             AppearanceToggleTracer.markTap()
         }
-        rows[index].isBusy = true
-        rows[index].snapshot.errorMessage = nil
+        row.isBusy = true
+        row.snapshot.errorMessage = nil
 
-        let momentaryToggle = rows[index].id == .emptyTrash
-        let stateful = rows[index].toggle.kind == .stateful || momentaryToggle
+        let momentaryToggle = row.id == .emptyTrash
+        let stateful = row.toggle.kind == .stateful || momentaryToggle
 
         if stateful {
             withAnimation(PanelMotion.toggleSpring) {
-                rows[index].snapshot = ToggleSnapshot(
+                row.snapshot = ToggleSnapshot(
                     isOn: momentaryToggle ? true : turnOn,
                     errorMessage: nil,
-                    isEnabled: rows[index].snapshot.isEnabled
+                    isEnabled: previous.isEnabled
                 )
             }
         }
-        if rows[index].id == .darkMode, rows[index].toggle.kind == .stateful {
+        if row.id == .darkMode, row.toggle.kind == .stateful {
             await MenuBarStatusModel.shared.refresh(darkModeOn: turnOn)
         }
         do {
-            try await rows[index].toggle.perform(turnOn: turnOn)
+            try await row.toggle.perform(turnOn: turnOn)
             if momentaryToggle {
                 withAnimation(PanelMotion.toggleSpring) {
-                    rows[index].snapshot = ToggleSnapshot(isOn: false, errorMessage: nil)
+                    row.snapshot = ToggleSnapshot(isOn: false, errorMessage: nil)
                 }
             }
         } catch {
             if momentaryToggle {
                 withAnimation(PanelMotion.toggleSpring) {
-                    rows[index].snapshot = ToggleSnapshot(
+                    row.snapshot = ToggleSnapshot(
                         isOn: false,
                         errorMessage: error.localizedDescription,
                         isEnabled: previous.isEnabled
@@ -82,21 +88,17 @@ final class PanelViewModel: ObservableObject {
                 }
             } else {
                 withAnimation(PanelMotion.toggleSpring) {
-                    rows[index].snapshot = previous
-                    rows[index].snapshot.errorMessage = error.localizedDescription
+                    row.snapshot = previous
+                    row.snapshot.errorMessage = error.localizedDescription
                 }
-                if rows[index].id == .darkMode {
+                if row.id == .darkMode {
                     await MenuBarStatusModel.shared.refresh(darkModeOn: previous.isOn)
                 }
             }
         }
-        rows[index].isBusy = false
-        if rows[index].id != .darkMode {
+        row.isBusy = false
+        if row.id != .darkMode {
             await MenuBarStatusModel.shared.refresh()
         }
-    }
-
-    func performAction(at index: Int) async {
-        await performToggle(at: index, turnOn: true)
     }
 }

@@ -26,6 +26,7 @@ struct SettingsView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 14)
         }
+        .frame(width: 420)
         .environment(\.locale, language.locale)
     }
 
