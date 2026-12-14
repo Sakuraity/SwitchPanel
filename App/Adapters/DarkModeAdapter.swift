@@ -4,7 +4,6 @@ import Foundation
 final class DarkModeAdapter: SystemToggle {
     let id: ToggleID = .darkMode
     let kind: ToggleKind = .stateful
-    let title = "深色模式"
 
     func refresh() async -> ToggleSnapshot {
         if let on = SkyLightAppearance.currentIsDark() {
@@ -17,7 +16,7 @@ final class DarkModeAdapter: SystemToggle {
             let on = SystemAppearance.currentIsDark()
             return ToggleSnapshot(
                 isOn: on,
-                errorMessage: "无法读取系统外观。请在「自动化」中允许本 App 控制「系统事件」。"
+                errorMessage: ToggleError.automationDenied.localizedDescription
             )
         } catch {
             let on = SystemAppearance.currentIsDark()

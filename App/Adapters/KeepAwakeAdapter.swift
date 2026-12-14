@@ -3,7 +3,6 @@ import Foundation
 final class KeepAwakeAdapter: SystemToggle {
     let id: ToggleID = .keepAwake
     let kind: ToggleKind = .stateful
-    let title = "保持唤醒"
 
     private let store: PreferencesStore
     private var activity: NSObjectProtocol?
@@ -29,7 +28,7 @@ final class KeepAwakeAdapter: SystemToggle {
             guard activity == nil else { return }
             activity = ProcessInfo.processInfo.beginActivity(
                 options: [.idleDisplaySleepDisabled, .idleSystemSleepDisabled],
-                reason: "Switch Panel 保持唤醒"
+                reason: "Switch Panel: \(title)"
             )
         } else {
             if let activity {

@@ -179,7 +179,7 @@ enum AppleScriptBridge {
         var errorInfo: NSDictionary?
         let runner = precompiled.script ?? NSAppleScript(source: source)
         guard let runner else {
-            throw ToggleError.scriptFailed("无法创建脚本")
+            throw ToggleError.scriptFailed(String(localized: "无法创建脚本"))
         }
         let output = runner.executeAndReturnError(&errorInfo)
         if let errorInfo {
@@ -187,7 +187,7 @@ enum AppleScriptBridge {
             if code == -1743 {
                 throw ToggleError.automationDenied
             }
-            let message = errorInfo[NSAppleScript.errorMessage] as? String ?? "未知错误"
+            let message = errorInfo[NSAppleScript.errorMessage] as? String ?? String(localized: "未知错误")
             throw ToggleError.scriptFailed(message)
         }
         return output

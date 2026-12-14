@@ -1,5 +1,6 @@
 name: SwitchPanel
 options:
+  developmentLanguage: en
   bundleIdPrefix: dev.kangyuan
   deploymentTarget:
     macOS: "13.0"
@@ -21,7 +22,7 @@ targets:
         PRODUCT_NAME: SwitchPanel
         INFOPLIST_KEY_CFBundleDisplayName: Switch Panel
         INFOPLIST_KEY_LSUIElement: YES
-        INFOPLIST_KEY_NSAppleEventsUsageDescription: Switch Panel 需要通过系统事件切换外观，并通过访达清空废纸篓。
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: Switch Panel uses System Events to change appearance and Finder to empty the Trash.
         ENABLE_APP_SANDBOX: NO
         CODE_SIGN_ENTITLEMENTS: Resources/SwitchPanel.entitlements
         GENERATE_INFOPLIST_FILE: YES

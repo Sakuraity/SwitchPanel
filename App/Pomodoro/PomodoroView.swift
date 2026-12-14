@@ -13,7 +13,7 @@ struct PomodoroView: View {
     private var session: Pomodoro { clock.session }
     private let tomato = Color(red: 0.83, green: 0.24, blue: 0.19)
 
-    private var title: String {
+    private var title: LocalizedStringKey {
         if session.paused { return "已暂停" }
         switch session.phase {
         case .idle: return "番茄钟"
@@ -61,7 +61,7 @@ struct PomodoroView: View {
                         }
                         ForEach(fruits.indices.suffix(5), id: \.self) { index in
                             Image.pixelArt(fruits[index].golden ? "Golden" : "Tomato")
-                                .accessibilityLabel(fruits[index].golden ? "金番茄" : "番茄")
+                                .accessibilityLabel(fruits[index].golden ? Text("金番茄") : Text("番茄"))
                         }
                     }.frame(height: 16)
                 }
@@ -89,7 +89,7 @@ struct PomodoroView: View {
         }
     }
 
-    private func control(_ label: String, symbol: String, primary: Bool) -> some View {
+    private func control(_ label: LocalizedStringKey, symbol: String, primary: Bool) -> some View {
         Button(action: primary ? clock.primary : clock.secondary) {
             Image(systemName: symbol).font(.system(size: primary ? 15 : 12, weight: .semibold))
                 .foregroundStyle(primary ? Color.white : Color.secondary)

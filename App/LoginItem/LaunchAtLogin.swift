@@ -19,7 +19,7 @@ final class LaunchAtLogin: ObservableObject {
         case .enabled:
             statusNote = nil
         case .requiresApproval:
-            statusNote = "请在「系统设置 › 通用 › 登录项」中允许 Switch Panel。"
+            statusNote = String(localized: "请在「系统设置 › 通用 › 登录项」中允许 Switch Panel。")
         case .notRegistered, .notFound:
             statusNote = nil
         @unknown default:
@@ -40,8 +40,8 @@ final class LaunchAtLogin: ObservableObject {
             }
             refreshStatus()
         } catch {
-            statusNote = "无法更新登录项：\(error.localizedDescription)"
             refreshStatus()
+            statusNote = String(localized: "无法更新登录项：\(error.localizedDescription)")
         }
     }
 }

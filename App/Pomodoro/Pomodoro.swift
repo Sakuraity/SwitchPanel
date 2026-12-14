@@ -142,7 +142,7 @@ final class PomodoroClock: ObservableObject {
     func applyFocus(_ active: Bool) {
         if active && session.keepAwake {
             if activity == nil {
-                activity = ProcessInfo.processInfo.beginActivity(options: [.idleDisplaySleepDisabled, .idleSystemSleepDisabled], reason: "番茄钟专注")
+                activity = ProcessInfo.processInfo.beginActivity(options: [.idleDisplaySleepDisabled, .idleSystemSleepDisabled], reason: String(localized: "番茄钟"))
             }
         } else if let activity {
             ProcessInfo.processInfo.endActivity(activity)

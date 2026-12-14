@@ -5,7 +5,6 @@ import Foundation
 final class LockScreenAdapter: SystemToggle {
     let id: ToggleID = .lockScreen
     let kind: ToggleKind = .action
-    let title = "锁定屏幕"
 
     func refresh() async -> ToggleSnapshot {
         ToggleSnapshot(isOn: nil, errorMessage: nil)

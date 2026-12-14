@@ -5,7 +5,6 @@ import Foundation
 final class HideDesktopIconsAdapter: SystemToggle {
     let id: ToggleID = .hideDesktopIcons
     let kind: ToggleKind = .stateful
-    let title = "隐藏桌面图标"
 
     private let domain = "com.apple.finder" as CFString
     private let key = "CreateDesktop" as CFString

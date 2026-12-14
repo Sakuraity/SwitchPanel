@@ -23,13 +23,13 @@ enum ToggleID: String, CaseIterable, Codable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .darkMode: return "深色模式"
-        case .hideDesktopIcons: return "隐藏桌面图标"
-        case .keepAwake: return "保持唤醒"
-        case .lockScreen: return "锁定屏幕"
-        case .emptyTrash: return "清空废纸篓"
-        case .screenClean: return "屏幕清洁"
-        case .lowPowerMode: return "低电量模式"
+        case .darkMode: return String(localized: "深色模式")
+        case .hideDesktopIcons: return String(localized: "隐藏桌面图标")
+        case .keepAwake: return String(localized: "保持唤醒")
+        case .lockScreen: return String(localized: "锁定屏幕")
+        case .emptyTrash: return String(localized: "清空废纸篓")
+        case .screenClean: return String(localized: "屏幕清洁")
+        case .lowPowerMode: return String(localized: "低电量模式")
         }
     }
 }

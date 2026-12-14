@@ -66,7 +66,7 @@ final class ScreenCleanController {
 
     private func wakeAllDisplays() {
         var assertionID: IOPMAssertionID = 0
-        let reason = "Switch Panel 屏幕清洁" as CFString
+        let reason = "Switch Panel: \(ToggleID.screenClean.displayName)" as CFString
         if IOPMAssertionDeclareUserActivity(reason, kIOPMUserActiveLocal, &assertionID) == kIOReturnSuccess {
             IOPMAssertionRelease(assertionID)
         }
@@ -128,7 +128,7 @@ private final class ScreenCleanContentView: NSView {
         wantsLayer = true
         layer?.backgroundColor = NSColor.black.cgColor
 
-        let label = NSTextField(labelWithString: "轻点任意处，或按 Esc\n完成清洁")
+        let label = NSTextField(labelWithString: String(localized: "轻点任意处，或按 Esc\n完成清洁"))
         label.textColor = NSColor(white: 0.35, alpha: 1)
         label.font = .systemFont(ofSize: 15, weight: .medium)
         label.alignment = .center
