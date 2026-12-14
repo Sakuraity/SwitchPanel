@@ -18,8 +18,9 @@ struct ToggleRowView: View {
                     get: { model.snapshot.isOn ?? false },
                     set: { onStatefulChange($0) }
                 )) {
-                    Text(model.toggle.title)
+                    Text(model.toggle.title).font(.body).frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .controlSize(.small)
                 .animation(PanelMotion.toggleSpring, value: model.snapshot.isOn)
                 .disabled(model.isBusy || !model.snapshot.isEnabled)
             }

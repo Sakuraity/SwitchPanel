@@ -34,6 +34,8 @@ struct SettingsView: View {
                     Image(nsImage: MenuBarIcon.settingsImage)
                 }
             }
+            PomodoroSettings().tabItem { Label("番茄钟", systemImage: "timer") }
+            HarvestHistory().tabItem { Label("收获记录", systemImage: "clock") }
         }
         .frame(width: 420, height: 320)
     }

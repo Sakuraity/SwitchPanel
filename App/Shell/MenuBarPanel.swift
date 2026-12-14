@@ -6,6 +6,8 @@ struct MenuBarPanel: View {
     @ObservedObject private var store = PreferencesStore.shared
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            PomodoroView()
+            Divider()
             ForEach(Array(viewModel.rows.enumerated()), id: \.element.id) { index, row in
                 ToggleRowView(
                     model: row,
@@ -24,16 +26,21 @@ struct MenuBarPanel: View {
                 get: { viewModel.loginItem.isOn },
                 set: { viewModel.loginItem.setEnabled($0) }
             )) {
-                Text("登录时打开")
+                Text("登录时打开").font(.body).frame(maxWidth: .infinity, alignment: .leading)
             }
+            .controlSize(.small)
             .onAppear { viewModel.loginItem.refreshStatus() }
 
             Divider()
 
             HStack {
-                Button("设置…") {
-                    SettingsOpener.open()
-                    PanelDismissal.dismissMenuBarPanel()
+                if #available(macOS 14.0, *) {
+                    SettingsLink { Text("设置…") }
+                } else {
+                    Button("设置…") {
+                        SettingsOpener.open()
+                        PanelDismissal.dismissMenuBarPanel()
+                    }
                 }
                 Spacer()
                 Button("退出 Switch Panel") {
@@ -42,6 +49,7 @@ struct MenuBarPanel: View {
                 .keyboardShortcut("q", modifiers: [.command])
             }
         }
+        .toggleStyle(.switch)
         .padding(12)
         .frame(width: 280)
         .background(
@@ -62,6 +70,9 @@ struct MenuBarPanel: View {
             Task { await viewModel.refreshAll() }
         }
         .onReceive(NotificationCenter.default.publisher(for: .screenCleanStateDidChange)) { _ in
+            Task { await viewModel.refreshAll() }
+        }
+        .onReceive(PomodoroClock.shared.$session.map(\.restoreIcons).removeDuplicates().dropFirst()) { _ in
             Task { await viewModel.refreshAll() }
         }
     }

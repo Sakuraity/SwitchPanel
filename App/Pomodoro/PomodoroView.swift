@@ -1,0 +1,137 @@
+import SwiftUI
+
+extension Image {
+    static func pixelArt(_ name: String) -> Image {
+        guard let image = NSImage(named: name) else { return Image(systemName: "timer") }
+        return Image(nsImage: image).interpolation(.none)
+    }
+}
+
+struct PomodoroView: View {
+    @ObservedObject private var clock = PomodoroClock.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var session: Pomodoro { clock.session }
+    private let tomato = Color(red: 0.83, green: 0.24, blue: 0.19)
+
+    private var title: String {
+        if session.paused { return "已暂停" }
+        switch session.phase {
+        case .idle: return "番茄钟"
+        case .focus: return "专注中"
+        case .rest: return "休息中"
+        case .harvest: return session.history.last?.golden == true ? "收获金番茄！" : "收获一颗番茄！"
+        }
+    }
+
+    private func frame(_ tick: Int) -> String {
+        if session.paused || session.phase == .idle { return "Sleep\(tick / 6 % 2)" }
+        if session.phase == .rest { return "Break0" }
+        if session.phase == .harvest { return "Harvest\(tick % 8)" }
+        return "Focus\(tick % 32 == 29 ? 2 : tick % 2)"
+    }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            TimelineView(.animation(minimumInterval: 0.18, paused: reduceMotion || (session.phase == .rest && !session.paused))) { context in
+                Image.pixelArt(frame(reduceMotion ? 0 : Int(context.date.timeIntervalSince1970 / 0.18)))
+                    .resizable().interpolation(.none).accessibilityHidden(true)
+            }
+            .frame(height: 104)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(alignment: .topLeading) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(.system(size: 12, weight: .semibold))
+                    Text(clock.time).font(.system(size: 34, weight: .semibold)).monospacedDigit()
+                    let progress = session.phase == .idle ? 0 : 1 - Double(session.remaining(at: clock.now)) / Double(session.duration)
+                    Capsule().fill(.black.opacity(0.12)).frame(width: 88, height: 4)
+                        .overlay(alignment: .leading) {
+                            Capsule().fill(tomato).frame(width: 88 * max(0, progress))
+                        }
+                }
+                .foregroundStyle(Color(red: 0.26, green: 0.18, blue: 0.16)).padding(13)
+            }
+            HStack(spacing: 8) {
+                let fruits = session.fruits(on: clock.now)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("今日收获  \(fruits.reduce(0) { $0 + $1.minutes }) 分钟")
+                        .font(.system(size: 11)).foregroundStyle(.secondary)
+                    HStack(spacing: 2) {
+                        if fruits.isEmpty {
+                            Text("完成一轮收获一颗").font(.caption).foregroundStyle(.secondary)
+                        }
+                        ForEach(fruits.indices.suffix(5), id: \.self) { index in
+                            Image.pixelArt(fruits[index].golden ? "Golden" : "Tomato")
+                                .accessibilityLabel(fruits[index].golden ? "金番茄" : "番茄")
+                        }
+                    }.frame(height: 16)
+                }
+                Spacer(minLength: 0)
+                if session.phase == .harvest {
+                    Button(action: clock.secondary) {
+                        Text("再来一轮").padding(.horizontal, 8).frame(height: 32)
+                            .background(.secondary.opacity(0.12), in: Capsule())
+                    }
+                    Button(action: clock.primary) {
+                        Text("休息 \(session.breakMinutes) 分钟").padding(.horizontal, 8).frame(height: 32)
+                            .foregroundStyle(.white).background(tomato, in: Capsule())
+                    }
+                } else {
+                    if session.phase != .idle {
+                        let rest = session.phase == .rest
+                        control(rest ? "跳过" : "结束", symbol: rest ? "forward.end.fill" : "stop.fill", primary: false)
+                    }
+                    let play = session.phase == .idle || session.paused
+                    control(session.phase == .idle ? "开始专注" : play ? "继续" : "暂停", symbol: play ? "play.fill" : "pause.fill", primary: true)
+                }
+            }
+            .font(.system(size: 12)).lineLimit(1).minimumScaleFactor(0.85).buttonStyle(.plain)
+            if let warning = clock.warning { Text(warning).font(.caption) }
+        }
+    }
+
+    private func control(_ label: String, symbol: String, primary: Bool) -> some View {
+        Button(action: primary ? clock.primary : clock.secondary) {
+            Image(systemName: symbol).font(.system(size: primary ? 15 : 12, weight: .semibold))
+                .foregroundStyle(primary ? Color.white : Color.secondary)
+                .frame(width: 36, height: 36)
+                .background(primary ? tomato : Color.secondary.opacity(0.12), in: Circle())
+                .contentShape(Circle())
+        }.help(label).accessibilityLabel(label)
+    }
+}
+
+struct PomodoroSettings: View {
+    @ObservedObject private var clock = PomodoroClock.shared
+
+    var body: some View {
+        Form {
+            Stepper("专注：\(clock.session.focusMinutes) 分钟", value: $clock.session.focusMinutes, in: 1...90)
+            Stepper("短休息：\(clock.session.shortBreak) 分钟", value: $clock.session.shortBreak, in: 1...30)
+            Stepper("每四轮长休息：\(clock.session.longBreak) 分钟", value: $clock.session.longBreak, in: 1...60)
+            Toggle("菜单栏显示倒计时", isOn: $clock.session.showTime)
+            Toggle("专注时保持唤醒", isOn: $clock.session.keepAwake)
+            Toggle("专注时隐藏桌面图标（会重启访达）", isOn: $clock.session.hideIcons)
+            Text("时长从下一轮起生效。暂停或结束时恢复系统状态。")
+                .font(.caption).foregroundStyle(.secondary)
+        }.padding()
+    }
+}
+
+struct HarvestHistory: View {
+    @ObservedObject private var clock = PomodoroClock.shared
+
+    var body: some View {
+        if clock.session.history.isEmpty {
+            Text("完成一次专注，就能收获第一颗番茄。").foregroundStyle(.secondary)
+        } else {
+            List(clock.session.history.reversed(), id: \.date) { fruit in
+                HStack {
+                    Image.pixelArt(fruit.golden ? "Golden" : "Tomato")
+                    Text(fruit.date, format: .dateTime.year().month().day().hour().minute())
+                    Spacer()
+                    Text("\(fruit.minutes) 分钟")
+                }
+            }
+        }
+    }
+}

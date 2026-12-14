@@ -55,7 +55,7 @@ enum SystemAppearance {
     }
 
     /// After WindowServer/AppleScript set — flush globals, then re-broadcast so Chromium picks up committed prefs.
-    private static function mirrorGlobalAppearancePreferences(enabled: Bool) {
+    private static func mirrorGlobalAppearancePreferences(enabled: Bool) {
         disableAutoAppearanceIfNeeded()
         syncInterfaceStylePreference(enabled)
         broadcastAppearancePreferencesCommitted()

@@ -18,6 +18,10 @@ final class HideDesktopIconsAdapter: SystemToggle {
     }
 
     func perform(turnOn: Bool) async throws {
+        try setHidden(turnOn)
+    }
+
+    func setHidden(_ turnOn: Bool) throws {
         // turnOn true => hide icons => CreateDesktop false
         let value: CFBoolean = turnOn ? kCFBooleanFalse : kCFBooleanTrue
         CFPreferencesSetAppValue(key, value, domain)
@@ -25,7 +29,7 @@ final class HideDesktopIconsAdapter: SystemToggle {
         try restartFinder()
     }
 
-    private func readCreateDesktop() -> Bool? {
+    func readCreateDesktop() -> Bool? {
         guard let raw = CFPreferencesCopyAppValue(key, domain) else {
             return true // default: show icons
         }
