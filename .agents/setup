@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Linux can parse Swift sources. Building and running XCTest require a Mac with XcodeGen and Xcode.
+packages=()
+command -v make >/dev/null || packages+=(make)
+command -v swiftc >/dev/null || packages+=(swiftlang)
+if ((${#packages[@]})); then
+  echo "Installing ${packages[*]}"
+  time sudo apt-get update -qq
+  time sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${packages[@]}"
+fi
+
+swiftc --version
