@@ -1,1 +1,3 @@
 "NSAppleEventsUsageDescription" = "Switch Panel은 화면 모드를 변경할 때 System Events를, 휴지통을 비울 때 Finder를 제어합니다.";
+"NSLocationUsageDescription" = "현재 위치의 날씨 동기화를 켠 경우에만 Switch Panel이 대략적인 위치를 Open-Meteo에 전송해 날씨와 일출·일몰 시각을 동기화합니다.";
+"NSLocationWhenInUseUsageDescription" = "현재 위치의 날씨 동기화를 켠 경우에만 Switch Panel이 대략적인 위치를 Open-Meteo에 전송해 날씨와 일출·일몰 시각을 동기화합니다.";

@@ -22,6 +22,8 @@ targets:
         PRODUCT_NAME: SwitchPanel
         INFOPLIST_KEY_CFBundleDisplayName: Switch Panel
         INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_NSLocationUsageDescription: Switch Panel uses your approximate location to sync local weather and daylight with Open-Meteo.
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Switch Panel uses your approximate location to sync local weather and daylight with Open-Meteo.
         INFOPLIST_KEY_NSAppleEventsUsageDescription: Switch Panel uses System Events to change appearance and Finder to empty the Trash.
         ENABLE_APP_SANDBOX: NO
         CODE_SIGN_ENTITLEMENTS: Resources/SwitchPanel.entitlements

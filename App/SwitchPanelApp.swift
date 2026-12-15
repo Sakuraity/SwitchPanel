@@ -6,6 +6,7 @@ struct SwitchPanelApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @ObservedObject private var menuBarStatus = MenuBarStatusModel.shared
     @ObservedObject private var clock = PomodoroClock.shared
+    @ObservedObject private var outings = IslandStore.shared
     @AppStorage(AppLanguage.key) private var language = AppLanguage.system
 
     var body: some Scene {
@@ -14,7 +15,15 @@ struct SwitchPanelApp: App {
                 .environment(\.locale, language.locale)
                 .id(language)
         } label: {
-            if clock.session.phase == .idle {
+            if let trip = outings.island.trip {
+                Image.pixelArt(trip.catchOfDay.map { "PondFish\($0.rawValue)" } ?? "Shades")
+                    .accessibilityLabel(trip.route == nil ? Text("钓鱼") : Text("兜风"))
+                if trip.finished {
+                    Text("+1")
+                } else if clock.session.showTime {
+                    Text((trip.running ? "" : "Ⅱ ") + trip.time(at: outings.now)).monospacedDigit()
+                }
+            } else if clock.session.phase == .idle || outings.island.mode != .focus {
                 Image(nsImage: MenuBarIcon.statusImage(emphasizeChecked: menuBarStatus.emphasizeChecked))
                     .accessibilityLabel("Switch Panel")
             } else {
@@ -40,6 +49,7 @@ struct SwitchPanelApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = ToggleRegistry.shared
+        _ = WeatherStore.shared
         if let keepAwake = ToggleRegistry.shared.toggles[.keepAwake] as? KeepAwakeAdapter {
             keepAwake.restoreOnLaunch()
         }

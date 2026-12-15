@@ -1,1 +1,3 @@
 "NSAppleEventsUsageDescription" = "Switch Panel uses System Events to change appearance and Finder to empty the Trash.";
+"NSLocationUsageDescription" = "Switch Panel sends your approximate location to Open-Meteo only when you enable weather for your current location. This keeps the island’s weather, sunrise, and sunset in sync.";
+"NSLocationWhenInUseUsageDescription" = "Switch Panel sends your approximate location to Open-Meteo only when you enable weather for your current location. This keeps the island’s weather, sunrise, and sunset in sync.";

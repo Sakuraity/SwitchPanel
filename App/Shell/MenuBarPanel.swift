@@ -6,7 +6,7 @@ struct MenuBarPanel: View {
     @ObservedObject private var store = PreferencesStore.shared
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            PomodoroView()
+            ActivityPanel()
             Divider()
             ForEach(viewModel.rows) { row in
                 ToggleRowView(

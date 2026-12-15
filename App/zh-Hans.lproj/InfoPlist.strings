@@ -1,1 +1,3 @@
 "NSAppleEventsUsageDescription" = "Switch Panel 需要通过系统事件切换外观，并通过访达清空废纸篓。";
+"NSLocationUsageDescription" = "仅当你启用当前位置天气时，Switch Panel 才会将你的大致位置发送给 Open-Meteo，以同步天气和日出日落时间。";
+"NSLocationWhenInUseUsageDescription" = "仅当你启用当前位置天气时，Switch Panel 才会将你的大致位置发送给 Open-Meteo，以同步天气和日出日落时间。";

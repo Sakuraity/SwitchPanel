@@ -6,7 +6,7 @@ struct SettingsButton: View {
 
     var body: some View {
         Button("设置…") {
-            PanelDismissal.dismissMenuBarPanel()
+            environment.dismiss()
             DispatchQueue.main.async {
                 NSApp.activate(ignoringOtherApps: true)
                 if #available(macOS 14.0, *) {

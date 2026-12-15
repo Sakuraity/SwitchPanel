@@ -1,1 +1,3 @@
 "NSAppleEventsUsageDescription" = "Switch Panel は外観の切り替えに System Events を、ゴミ箱を空にするために Finder を操作します。";
+"NSLocationUsageDescription" = "現在地の天気の同期をオンにした場合のみ、Switch Panel はおおよその位置情報を Open-Meteo に送信し、天気と日の出・日の入りの時刻を同期します。";
+"NSLocationWhenInUseUsageDescription" = "現在地の天気の同期をオンにした場合のみ、Switch Panel はおおよその位置情報を Open-Meteo に送信し、天気と日の出・日の入りの時刻を同期します。";

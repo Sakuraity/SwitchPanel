@@ -23,6 +23,10 @@ final class LocalizationTests: XCTestCase {
             }
             let info = try strings(language, "InfoPlist")
             XCTAssertFalse(try XCTUnwrap(info["NSAppleEventsUsageDescription"]).isEmpty)
+            for key in ["NSLocationUsageDescription", "NSLocationWhenInUseUsageDescription"] {
+                XCTAssertFalse(try XCTUnwrap(app.infoDictionary?[key] as? String).isEmpty)
+                XCTAssertFalse(try XCTUnwrap(info[key]).isEmpty)
+            }
         }
     }
 

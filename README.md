@@ -22,6 +22,16 @@ Drag controls in Settings to reorder them. Uncheck one to hide it without changi
 
 **Language:** Switch Panel follows macOS by default. Use the **Language** menu at the bottom of Settings to choose English, 简体中文, 繁體中文, 日本語, or 한국어. Switch Panel remembers your choice and applies it immediately. macOS still controls the language of system dialogs.
 
+## Tomato Island
+
+![Fishing, a coastal drive, and a decorated Tomato Island](docs/images/island-en.png)
+
+Choose **Fish** or **Drive** next to **Focus** in the menu bar panel. Neither requires a focus session. Pick 5 minutes, 15 minutes, or no limit. Fish automatically join your island’s pond, and each drive brings back a postcard. Trade tomatoes for decorations without losing your focus history.
+
+Switching modes pauses the current timer. Click the pin to keep the scene on your desktop. With no time limit, you get a fish or a postcard every five minutes.
+
+The island follows your Mac’s clock by default, with weather sync off. In **My Island → Weather**, choose a city or use your current location to sync weather, sunrise, and sunset. Switch Panel rounds your location to the nearest 0.1° before sending it to [Open-Meteo](https://open-meteo.com/). It uses Open-Meteo to search cities (place names from [GeoNames](https://www.geonames.org/)) and refresh model estimates of current weather about every 15 minutes. Open-Meteo’s free API is for noncommercial use only.
+
 ## Permissions and safety
 
 - **Empty Trash** asks Finder to permanently delete the contents of the Trash. Check first: the switch resets, but that does **not** undo deletion. Requires Automation access to Finder.
