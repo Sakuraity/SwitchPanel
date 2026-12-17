@@ -8,6 +8,7 @@ extension Image {
 }
 
 struct PomodoroView: View {
+    let ink: Color
     @ObservedObject private var clock = PomodoroClock.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var session: Pomodoro { clock.session }
@@ -31,6 +32,8 @@ struct PomodoroView: View {
     }
 
     var body: some View {
+        let fruits = session.fruits(on: clock.now)
+        let today = Text("今日收获  \(fruits.reduce(0) { $0 + $1.minutes }) 分钟")
         VStack(spacing: 10) {
             TimelineView(.animation(minimumInterval: 0.18, paused: reduceMotion || (session.phase == .rest && !session.paused))) { context in
                 Image.pixelArt(frame(reduceMotion ? 0 : Int(context.date.timeIntervalSince1970 / 0.18)))
@@ -41,41 +44,57 @@ struct PomodoroView: View {
             .overlay(alignment: .topLeading) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).font(.system(size: 12, weight: .semibold))
-                    Text(clock.time).font(.system(size: 34, weight: .semibold)).monospacedDigit()
-                    let progress = session.phase == .idle ? 0 : 1 - Double(session.remaining(at: clock.now)) / Double(session.duration)
-                    Capsule().fill(.black.opacity(0.12)).frame(width: 88, height: 4)
-                        .overlay(alignment: .leading) {
-                            Capsule().fill(tomato).frame(width: 88 * max(0, progress))
+                    if session.phase == .harvest, let fruit = session.history.last {
+                        Text("\(fruit.minutes) 分钟").font(.system(size: 26, weight: .semibold))
+                        if Calendar.current.isDate(fruit.date, inSameDayAs: clock.now) {
+                            today.font(.system(size: 11))
+                        } else {
+                            Text(fruit.date, format: .dateTime.month().day().hour().minute()).font(.system(size: 11))
                         }
+                    } else {
+                        Text(clock.time).font(.system(size: 34, weight: .semibold)).monospacedDigit()
+                        let progress = session.phase == .idle ? 0 : 1 - Double(session.remaining(at: clock.now)) / Double(session.duration)
+                        Capsule().fill(.black.opacity(0.12)).frame(width: 88, height: 4)
+                            .overlay(alignment: .leading) {
+                                Capsule().fill(tomato).frame(width: 88 * max(0, progress))
+                            }
+                    }
                 }
                 .foregroundStyle(Color(red: 0.26, green: 0.18, blue: 0.16)).padding(13)
             }
             HStack(spacing: 8) {
-                let fruits = session.fruits(on: clock.now)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("今日收获  \(fruits.reduce(0) { $0 + $1.minutes }) 分钟")
-                        .font(.system(size: 11)).foregroundStyle(.secondary)
-                    HStack(spacing: 2) {
-                        if fruits.isEmpty {
-                            Text("完成一轮收获一颗").font(.caption).foregroundStyle(.secondary)
-                        }
-                        ForEach(fruits.indices.suffix(5), id: \.self) { index in
-                            Image.pixelArt(fruits[index].golden ? "Golden" : "Tomato")
-                                .accessibilityLabel(fruits[index].golden ? Text("金番茄") : Text("番茄"))
-                        }
-                    }.frame(height: 16)
-                }
-                Spacer(minLength: 0)
                 if session.phase == .harvest {
-                    Button(action: clock.secondary) {
+                    Button(action: clock.stop) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "checkmark").fontWeight(.semibold)
+                            Text("结束本轮")
+                        }
+                        .foregroundStyle(ink).padding(.horizontal, 6).frame(height: 32)
+                        .contentShape(Rectangle())
+                    }
+                    Spacer(minLength: 0)
+                    Button(action: clock.startNextRound) {
                         Text("再来一轮").padding(.horizontal, 8).frame(height: 32)
-                            .background(.secondary.opacity(0.12), in: Capsule())
+                            .foregroundStyle(ink).background(ink.opacity(0.08), in: Capsule())
                     }
                     Button(action: clock.primary) {
                         Text("休息 \(session.breakMinutes) 分钟").padding(.horizontal, 8).frame(height: 32)
                             .foregroundStyle(.white).background(tomato, in: Capsule())
                     }
                 } else {
+                    VStack(alignment: .leading, spacing: 3) {
+                        today.font(.system(size: 11)).foregroundStyle(.secondary)
+                        HStack(spacing: 2) {
+                            if fruits.isEmpty {
+                                Text("完成一轮收获一颗").font(.caption).foregroundStyle(.secondary)
+                            }
+                            ForEach(fruits.indices.suffix(5), id: \.self) { index in
+                                Image.pixelArt(fruits[index].golden ? "Golden" : "Tomato")
+                                    .accessibilityLabel(fruits[index].golden ? Text("金番茄") : Text("番茄"))
+                            }
+                        }.frame(height: 16)
+                    }
+                    Spacer(minLength: 0)
                     if session.phase != .idle {
                         let rest = session.phase == .rest
                         control(rest ? "跳过" : "结束", symbol: rest ? "forward.end.fill" : "stop.fill", primary: false)
@@ -84,13 +103,14 @@ struct PomodoroView: View {
                     control(session.phase == .idle ? "开始专注" : play ? "继续" : "暂停", symbol: play ? "play.fill" : "pause.fill", primary: true)
                 }
             }
+            .frame(minHeight: 36)
             .font(.system(size: 12)).lineLimit(1).minimumScaleFactor(0.85).buttonStyle(.plain)
             if let warning = clock.warning { Text(warning).font(.caption) }
         }
     }
 
     private func control(_ label: LocalizedStringKey, symbol: String, primary: Bool) -> some View {
-        Button(action: primary ? clock.primary : clock.secondary) {
+        Button(action: primary ? clock.primary : clock.stop) {
             Image(systemName: symbol).font(.system(size: primary ? 15 : 12, weight: .semibold))
                 .foregroundStyle(primary ? Color.white : Color.secondary)
                 .frame(width: 36, height: 36)

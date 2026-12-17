@@ -113,13 +113,20 @@ final class PomodoroClock: ObservableObject {
         sync()
     }
 
-    func secondary() {
+    func startNextRound() {
+        guard session.phase == .harvest else { return }
+        now = Date()
+        session.start(at: now)
+        sync()
+    }
+
+    func stop() {
         now = Date()
         if let deadline = session.deadline, deadline <= now {
             sync()
             return
         }
-        if session.phase == .harvest { session.start(at: now) } else { session.stop() }
+        session.stop()
         sync()
     }
 

@@ -34,6 +34,19 @@ final class PomodoroTests: XCTestCase {
         XCTAssertTrue(timer.fruits(on: tomorrow).isEmpty)
     }
 
+    func testEndingAtHarvestKeepsFruitAndStaysIdleAfterRelaunch() throws {
+        var timer = Pomodoro()
+        timer.start(at: start)
+        timer.finishIfDue(at: start.addingTimeInterval(1500))
+        XCTAssertEqual(timer.phase, .harvest)
+        timer.stop()
+        timer = try JSONDecoder().decode(Pomodoro.self, from: JSONEncoder().encode(timer))
+        XCTAssertEqual(timer.phase, .idle)
+        XCTAssertNil(timer.deadline)
+        timer.finishIfDue(at: start.addingTimeInterval(3600))
+        XCTAssertEqual(timer.history.map(\.minutes), [25])
+    }
+
     func testEveryFourthFocusEarnsLongBreakAndRestNeverAddsFruit() {
         var timer = Pomodoro()
         timer.longBreak = 17

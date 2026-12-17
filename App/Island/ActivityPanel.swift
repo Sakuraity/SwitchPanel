@@ -16,7 +16,7 @@ struct ActivityPanel: View {
             }
             .padding(3).background(ink.opacity(0.07), in: RoundedRectangle(cornerRadius: 9))
             if island.mode == .focus {
-                PomodoroView()
+                PomodoroView(ink: ink)
             } else {
                 ActivityArt().frame(height: 144)
                 controls

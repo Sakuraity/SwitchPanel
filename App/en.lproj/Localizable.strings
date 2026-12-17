@@ -22,6 +22,7 @@
 "完成一轮收获一颗" = "One tomato per session";
 "金番茄" = "Golden tomato";
 "番茄" = "Tomato";
+"结束本轮" = "Done";
 "再来一轮" = "Go again";
 "休息 %lld 分钟" = "%lld min break";
 "跳过" = "Skip break";
