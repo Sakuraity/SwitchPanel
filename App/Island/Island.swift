@@ -14,15 +14,17 @@ enum IslandItem: Int, Codable, CaseIterable {
     case flowers = 1, wheel, cat
     var image: String {
         switch self {
-        case .flowers: return "Sunflowers"
-        case .wheel: return "Pinwheel0"
-        case .cat: return "OrangeCat"
+        case .flowers: return "Garden"
+        case .wheel: return "Spinner"
+        case .cat: return "Companion"
         }
     }
 }
 
 enum PondFish: Int, Codable, CaseIterable {
     case goldfish, koi, moon, violet, jellyfish
+
+    var image: String { "Catch\(rawValue)" }
 
     var name: LocalizedStringKey {
         switch self {

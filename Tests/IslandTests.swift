@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import SwitchPanel
 
@@ -5,6 +6,42 @@ final class IslandTests: XCTestCase {
     private let start = Date(timeIntervalSince1970: 1797307200) // 04:00 UTC
     private let tokyo = TimeZone(identifier: "Asia/Tokyo")!
     private var sky: IslandSky { IslandSky(at: start, weather: nil, timeZone: tokyo) }
+
+    func testFocusAndIslandShareTheLocalSceneAndBundledLayers() {
+        var session = Pomodoro()
+        session.start(at: start)
+        for (hour, expected) in [(6, "Dawn"), (13, "Day"), (18, "Dusk"), (23, "Night")] {
+            let date = start.addingTimeInterval(Double(hour - 13) * 3600)
+            let scene = IslandSky(at: date, weather: nil, timeZone: tokyo)
+            XCTAssertEqual(session.illustration(in: scene), "Timer" + expected)
+        }
+        for (code, expected) in [(3, "Day"), (45, "Fog"), (61, "Rain"), (71, "Snow"), (95, "Storm")] {
+            let sample = LocalWeather(date: start, timeZone: tokyo, temperature: 3, code: code, windSpeed: 0,
+                                      isDay: true, sunrise: nil, sunset: nil)
+            let scene = IslandSky(at: start, weather: sample, timeZone: tokyo)
+            XCTAssertEqual(session.illustration(in: scene), "Timer" + expected)
+            let expired = IslandSky(at: start.addingTimeInterval(1800), weather: sample, timeZone: tokyo)
+            XCTAssertEqual(expired.illustration, "Day")
+        }
+        for scene in ["Dawn", "Day", "Dusk", "Night", "Fog", "Rain", "Snow", "Storm"] {
+            for name in ["Timer\(scene)", "Island\(scene)", "Island\(scene)Host", "Island\(scene)Cat"] {
+                XCTAssertNotNil(NSImage(named: name), name)
+            }
+        }
+    }
+
+    func testTimerUsesDistinctScenesOutsideFocus() {
+        var session = Pomodoro()
+        XCTAssertEqual(session.illustration(in: sky), "TimerSleep")
+        session.start(at: start)
+        session.togglePause(at: start)
+        XCTAssertEqual(session.illustration(in: sky), "TimerSleep")
+        session.togglePause(at: start)
+        session.finishIfDue(at: start.addingTimeInterval(1500))
+        XCTAssertEqual(session.illustration(in: sky), "TimerHarvest")
+        session.start(at: start, rest: true)
+        XCTAssertEqual(session.illustration(in: sky), "TimerTea")
+    }
 
     func testFishCanBeReeledOnlyInLastThirtySecondsAndNeverTwice() throws {
         var island = Island(mode: .fishing)

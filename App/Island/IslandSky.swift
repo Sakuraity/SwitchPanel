@@ -39,9 +39,32 @@ struct IslandSky: Codable {
     let condition: Condition?
     let windy: Bool
 
+    enum Light: String {
+        case dawn = "Dawn", day = "Day", dusk = "Dusk", night = "Night"
+    }
+
+    var light: Light {
+        if twilight > 0.35 { return morning ? .dawn : .dusk }
+        return daylight > 0.5 ? .day : .night
+    }
+
     var period: LocalizedStringKey {
-        if twilight > 0.35 { return morning ? "清晨" : "黄昏" }
-        return daylight > 0.5 ? "白天" : "夜晚"
+        switch light {
+        case .dawn: return "清晨"
+        case .day: return "白天"
+        case .dusk: return "黄昏"
+        case .night: return "夜晚"
+        }
+    }
+
+    var illustration: String {
+        switch condition {
+        case .rain: return "Rain"
+        case .snow: return "Snow"
+        case .fog: return "Fog"
+        case .storm: return "Storm"
+        default: return light.rawValue
+        }
     }
 
     init(at date: Date, weather: LocalWeather?, timeZone: TimeZone) {

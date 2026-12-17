@@ -1,16 +1,33 @@
 import SwiftUI
 
 extension Image {
-    static func pixelArt(_ name: String) -> Image {
+    static func art(_ name: String) -> Image {
         guard let image = NSImage(named: name) else { return Image(systemName: "timer") }
-        return Image(nsImage: image).interpolation(.none)
+        return Image(nsImage: image)
+    }
+
+    static func fruit(golden: Bool = false) -> some View {
+        Image.art(golden ? "Honey" : "Berry").resizable().scaledToFit().frame(width: 16, height: 16)
+            .accessibilityLabel(golden ? Text("金番茄") : Text("番茄"))
+    }
+}
+
+extension Pomodoro {
+    func illustration(in sky: IslandSky) -> String {
+        if paused { return "TimerSleep" }
+        switch phase {
+        case .idle: return "TimerSleep"
+        case .rest: return "TimerTea"
+        case .harvest: return "TimerHarvest"
+        case .focus: return "Timer" + sky.illustration
+        }
     }
 }
 
 struct PomodoroView: View {
     let ink: Color
     @ObservedObject private var clock = PomodoroClock.shared
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var weather = WeatherStore.shared
     private var session: Pomodoro { clock.session }
     private let tomato = Color(red: 0.83, green: 0.24, blue: 0.19)
 
@@ -24,21 +41,12 @@ struct PomodoroView: View {
         }
     }
 
-    private func frame(_ tick: Int) -> String {
-        if session.paused || session.phase == .idle { return "Sleep\(tick / 6 % 2)" }
-        if session.phase == .rest { return "Break0" }
-        if session.phase == .harvest { return "Harvest\(tick % 8)" }
-        return "Focus\(tick % 32 == 29 ? 2 : tick % 2)"
-    }
-
     var body: some View {
         let fruits = session.fruits(on: clock.now)
         let today = Text("今日收获  \(fruits.reduce(0) { $0 + $1.minutes }) 分钟")
         VStack(spacing: 10) {
-            TimelineView(.animation(minimumInterval: 0.18, paused: reduceMotion || (session.phase == .rest && !session.paused))) { context in
-                Image.pixelArt(frame(reduceMotion ? 0 : Int(context.date.timeIntervalSince1970 / 0.18)))
-                    .resizable().interpolation(.none).accessibilityHidden(true)
-            }
+            IllustratedScene(subject: .timer(session), sky: weather.sky(at: clock.now),
+                             animated: !session.paused && (session.phase == .focus || session.phase == .harvest))
             .frame(height: 104)
             .clipShape(RoundedRectangle(cornerRadius: 10))
             .overlay(alignment: .topLeading) {
@@ -54,13 +62,14 @@ struct PomodoroView: View {
                     } else {
                         Text(clock.time).font(.system(size: 34, weight: .semibold)).monospacedDigit()
                         let progress = session.phase == .idle ? 0 : 1 - Double(session.remaining(at: clock.now)) / Double(session.duration)
-                        Capsule().fill(.black.opacity(0.12)).frame(width: 88, height: 4)
+                        Capsule().fill(.white.opacity(0.22)).frame(width: 88, height: 4)
                             .overlay(alignment: .leading) {
-                                Capsule().fill(tomato).frame(width: 88 * max(0, progress))
+                                Capsule().fill(Color(red: 1, green: 0.74, blue: 0.31)).frame(width: 88 * max(0, progress))
                             }
                     }
                 }
-                .foregroundStyle(Color(red: 0.26, green: 0.18, blue: 0.16)).padding(13)
+                .lineLimit(1).minimumScaleFactor(0.78).frame(width: 110, alignment: .leading)
+                .foregroundStyle(Color(red: 1, green: 0.96, blue: 0.87)).padding(13)
             }
             HStack(spacing: 8) {
                 if session.phase == .harvest {
@@ -89,8 +98,7 @@ struct PomodoroView: View {
                                 Text("完成一轮收获一颗").font(.caption).foregroundStyle(.secondary)
                             }
                             ForEach(fruits.indices.suffix(5), id: \.self) { index in
-                                Image.pixelArt(fruits[index].golden ? "Golden" : "Tomato")
-                                    .accessibilityLabel(fruits[index].golden ? Text("金番茄") : Text("番茄"))
+                                Image.fruit(golden: fruits[index].golden)
                             }
                         }.frame(height: 16)
                     }
@@ -146,7 +154,7 @@ struct HarvestHistory: View {
         } else {
             List(clock.session.history.reversed(), id: \.date) { fruit in
                 HStack {
-                    Image.pixelArt(fruit.golden ? "Golden" : "Tomato")
+                    Image.fruit(golden: fruit.golden)
                     Text(fruit.date, format: .dateTime.year().month().day().hour().minute())
                     Spacer()
                     Text("\(fruit.minutes) 分钟")

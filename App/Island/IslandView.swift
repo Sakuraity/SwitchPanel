@@ -87,12 +87,12 @@ struct IslandView: View {
             HStack {
                 Text("番茄小岛").font(.headline)
                 Spacer()
-                Image.pixelArt("Tomato").accessibilityLabel("番茄")
+                Image.fruit()
                 Text(balance, format: .number).fontWeight(.semibold)
             }.padding(.horizontal, 16).frame(height: 34)
             TimelineView(.everyMinute) { context in
                 if let route = preview, let card = island.postcards[route] {
-                    PixelScene(subject: .road(route, rider: false), sky: card.sky, animated: false)
+                    IllustratedScene(subject: .road(route, rider: false), sky: card.sky, animated: false)
                         .overlay(alignment: .bottomLeading) {
                             HStack {
                                 Text(route.name)
@@ -102,7 +102,7 @@ struct IslandView: View {
                             }.badgeStyle()
                         }
                 } else {
-                    PixelScene(subject: .home(island), sky: weather.sky(at: context.date))
+                    IllustratedScene(subject: .home(island), sky: weather.sky(at: context.date))
                         .overlay(alignment: .bottomLeading) {
                             Button { windows.tab = .weather } label: { WeatherLabel().badgeStyle() }.buttonStyle(.plain)
                         }
@@ -150,7 +150,7 @@ struct IslandView: View {
             ForEach(IslandItem.allCases, id: \.self) { item in
                 let owned = island.owned.contains(item)
                 HStack(spacing: 10) {
-                    Image.pixelArt(item.image).resizable().interpolation(.none).scaledToFit().frame(width: 36, height: 32)
+                    Image.art(item.image).resizable().scaledToFit().frame(width: 36, height: 32)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.name).fontWeight(.semibold)
                         Text(item.detail).font(.caption).foregroundStyle(.secondary)
@@ -165,7 +165,7 @@ struct IslandView: View {
                             } else {
                                 Text("兑换")
                                 Text(item.rawValue, format: .number)
-                                Image.pixelArt("Tomato").accessibilityLabel("番茄")
+                                Image.fruit()
                             }
                         }.font(.system(size: 12, weight: .medium)).padding(.horizontal, 10)
                             .frame(height: 28).background(.secondary.opacity(0.12), in: Capsule())
@@ -183,7 +183,7 @@ struct IslandView: View {
                 ForEach(PondFish.allCases, id: \.self) { fish in
                     let count = island.fish[fish] ?? 0
                     HStack {
-                        Image.pixelArt("PondFish\(fish.rawValue)").resizable().interpolation(.none).scaledToFit()
+                        Image.art(fish.image).resizable().scaledToFit()
                             .frame(width: 32, height: 28).grayscale(count == 0 ? 1 : 0)
                         Text(fish.name).font(.system(size: 12, weight: .medium))
                         Spacer(minLength: 0)
@@ -203,7 +203,7 @@ struct IslandView: View {
                     let card = island.postcards[route]
                     Button { preview = preview == route ? nil : route } label: {
                         VStack {
-                            PixelScene(subject: .road(route, rider: false), sky: card?.sky ?? weather.sky(at: Date()), animated: false)
+                            IllustratedScene(subject: .road(route, rider: false), sky: card?.sky ?? weather.sky(at: Date()), animated: false)
                                 .frame(height: 100).grayscale(card == nil ? 1 : 0)
                             HStack {
                                 Text(route.name)

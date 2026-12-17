@@ -16,7 +16,7 @@ struct SwitchPanelApp: App {
                 .id(language)
         } label: {
             if let trip = outings.island.trip {
-                Image.pixelArt(trip.catchOfDay.map { "PondFish\($0.rawValue)" } ?? "Shades")
+                Image.art(trip.catchOfDay.map { "PondFish\($0.rawValue)" } ?? "Shades").interpolation(.none)
                     .accessibilityLabel(trip.route == nil ? Text("钓鱼") : Text("兜风"))
                 if trip.finished {
                     Text("+1")
@@ -29,7 +29,7 @@ struct SwitchPanelApp: App {
             } else {
                 let harvested = clock.session.phase == .harvest
                 let golden = harvested && clock.session.history.last?.golden == true
-                Image.pixelArt(golden ? "Golden" : clock.session.phase == .rest ? "Shades" : "Tomato")
+                Image.art(golden ? "Golden" : clock.session.phase == .rest ? "Shades" : "Tomato").interpolation(.none)
                     .accessibilityLabel(AppLanguage.text("番茄钟"))
                 if harvested {
                     Text("+1")

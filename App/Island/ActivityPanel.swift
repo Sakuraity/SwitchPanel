@@ -133,7 +133,7 @@ struct ActivityArt: View {
     @ObservedObject private var windows = IslandWindows.shared
     @AppStorage(AppLanguage.key) private var language = AppLanguage.system
 
-    private var subject: PixelScene.Subject {
+    private var subject: IllustratedScene.Subject {
         let trip = store.island.trip
         switch store.island.mode {
         case .focus: return .home(store.island)
@@ -145,8 +145,8 @@ struct ActivityArt: View {
     var body: some View {
         TimelineView(.everyMinute) { context in
             let trip = store.island.trip
-            PixelScene(subject: subject, sky: weather.sky(at: context.date),
-                       animated: trip?.running ?? (store.island.mode != .ride))
+            IllustratedScene(subject: subject, sky: weather.sky(at: context.date),
+                             animated: trip?.running ?? (store.island.mode != .ride))
         }
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .overlay(alignment: .top) {
